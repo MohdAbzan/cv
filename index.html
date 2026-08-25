@@ -11,7 +11,7 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
 
-        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; /* Custom Cursor */ }
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -42,22 +42,46 @@
             transition: width 0.2s, height 0.2s, background-color 0.2s;
             transition-timing-function: ease-out;
         }
-        a:hover ~ #cursor-dot, button:hover ~ #cursor-dot { width: 12px; height: 12px; }
-        a:hover ~ #cursor-ring, button:hover ~ #cursor-ring {
-            width: 48px; height: 48px;
-            background-color: rgba(249, 115, 22, 0.1);
-        }
 
-        /* HD Fixed WebGL Background */
+        /* HD Fixed WebGL Canvas */
         #vortex-canvas {
             position: fixed; top: 0; left: 0;
             width: 100vw; height: 100vh;
             z-index: 0; pointer-events: none;
         }
 
+        /* RETRO TV OVERLAY & SCANLINES EFFECT */
+        .tv-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.25) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.03),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.03)
+            );
+            background-size: 100% 4px, 6px 100%;
+            opacity: 0.85;
+        }
+
+        .tv-vignette {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 49;
+            box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.8);
+        }
+
         /* Dynamic Spotlight Glassmorphism Cards */
         .hd-card {
-            background: rgba(12, 13, 18, 0.65);
+            background: rgba(12, 13, 18, 0.7);
             backdrop-filter: blur(24px) saturate(180%);
             -webkit-backdrop-filter: blur(24px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -68,7 +92,6 @@
             transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease;
         }
 
-        /* The Magic Spotlight Effect */
         .hd-card::before {
             content: "";
             position: absolute;
@@ -77,7 +100,7 @@
             transform: translate(-50%, -50%);
             width: 400px;
             height: 400px;
-            background: radial-gradient(circle, rgba(249, 115, 22, 0.12) 0%, transparent 60%);
+            background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 60%);
             opacity: 0;
             transition: opacity 0.4s ease;
             pointer-events: none;
@@ -90,7 +113,7 @@
         }
 
         .text-outline {
-            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.2);
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.25);
             color: transparent;
         }
 
@@ -103,7 +126,7 @@
             50% { transform: translateY(-12px) rotate(1deg); }
         }
 
-        /* Scroll Reveal Animation Classes */
+        /* Scroll Reveal Animation */
         .reveal {
             opacity: 0;
             transform: translateY(40px);
@@ -125,15 +148,19 @@
 </head>
 <body class="selection:bg-orange-500 selection:text-white">
 
-    <!-- Custom Cursor Elements -->
+    <!-- Custom Cursor -->
     <div id="cursor-dot"></div>
     <div id="cursor-ring"></div>
 
-    <!-- WebGL Interactive Black Hole -->
+    <!-- CRT TV Screen Overlays -->
+    <div class="tv-overlay"></div>
+    <div class="tv-vignette"></div>
+
+    <!-- 3D Rotating Black Hole Shader Canvas -->
     <canvas id="vortex-canvas"></canvas>
 
-    <!-- Elite Header -->
-    <header class="fixed top-0 left-0 w-full z-50 bg-black/30 backdrop-blur-xl border-b border-white/5 transition-all duration-300" id="navbar">
+    <!-- Header Navigation -->
+    <header class="fixed top-0 left-0 w-full z-50 bg-black/40 backdrop-blur-xl border-b border-white/5" id="navbar">
         <div class="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
             <a href="#" class="text-2xl font-black tracking-tighter text-white flex items-center gap-1 group">
                 ABZAN<span class="text-orange-500 group-hover:scale-125 transition-transform duration-300 inline-block">.</span>
@@ -156,79 +183,56 @@
     <main class="max-w-7xl mx-auto px-6 pt-40 pb-24 space-y-40 relative z-10">
 
         <!-- HERO SECTION -->
-        <section id="hero" class="min-h-[80vh] flex flex-col justify-center relative reveal active">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <section id="hero" class="min-h-[75vh] flex flex-col justify-center relative reveal active">
+            <div class="space-y-6">
+                <div class="inline-flex items-center gap-3 text-xs font-mono-accent font-bold tracking-widest text-orange-400 uppercase bg-gradient-to-r from-orange-500/10 to-transparent px-5 py-2.5 rounded-full border border-orange-500/20 shadow-[0_0_15px_rgba(249,115,22,0.1)]">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-orange-500"></span>
+                    </span>
+                    Dubai, UAE • UAE Driving Licence
+                </div>
                 
-                <div class="lg:col-span-8 space-y-6">
-                    <div class="inline-flex items-center gap-3 text-xs font-mono-accent font-bold tracking-widest text-orange-400 uppercase bg-gradient-to-r from-orange-500/10 to-transparent px-5 py-2.5 rounded-full border border-orange-500/20 shadow-[0_0_15px_rgba(249,115,22,0.1)]">
-                        <span class="relative flex h-3 w-3">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-3 w-3 bg-orange-500"></span>
-                        </span>
-                        Dubai, UAE[cite: 1] • UAE Driving Licence[cite: 1]
-                    </div>
-                    
-                    <div class="space-y-[-10px]">
-                        <h1 class="text-6xl sm:text-8xl lg:text-[10rem] font-black tracking-tighter text-white leading-none mix-blend-overlay">
-                            MOHAMMED
-                        </h1>
-                        <h1 class="text-6xl sm:text-8xl lg:text-[10rem] font-black tracking-tighter text-outline leading-none">
-                            ABZAN
-                        </h1>
-                    </div>
-
-                    <p class="max-w-2xl text-xl text-zinc-300 font-medium leading-relaxed pt-4 border-l-2 border-orange-500 pl-6">
-                        Administration & Customer Service Professional at <strong class="text-white font-bold">dnata — Emirates Group</strong>, turning complex airport logistics into seamless order at Dubai International Airport[cite: 1].
-                    </p>
-
-                    <div class="flex flex-wrap items-center gap-5 pt-8">
-                        <a href="mailto:mohdabzan2003@gmail.com" class="relative overflow-hidden group bg-orange-600 text-white font-bold px-8 py-4 rounded-full flex items-center gap-3 transition-all duration-300 shadow-[0_0_30px_rgba(249,115,22,0.3)] hover:shadow-[0_0_40px_rgba(249,115,22,0.5)] hover:scale-105">
-                            <span class="absolute inset-0 bg-gradient-to-r from-orange-500 to-orange-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
-                            <i data-lucide="download" class="w-5 h-5 relative z-10"></i> 
-                            <span class="relative z-10">Download Datapad (CV)</span>
-                        </a>
-                        <a href="#about" class="hd-card text-white font-bold px-8 py-4 rounded-full transition-all duration-300 flex items-center gap-2 group">
-                            Explore Orbit <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-2 transition-transform"></i>
-                        </a>
-                    </div>
+                <div class="space-y-[-10px]">
+                    <h1 class="text-6xl sm:text-8xl lg:text-[9.5rem] font-black tracking-tighter text-white leading-none">
+                        MOHAMMED
+                    </h1>
+                    <h1 class="text-6xl sm:text-8xl lg:text-[9.5rem] font-black tracking-tighter text-outline leading-none">
+                        ABZAN
+                    </h1>
                 </div>
 
-                <!-- HD Anti-Gravity Profile -->
-                <div class="lg:col-span-4 flex justify-center">
-                    <div class="anti-gravity hd-card p-3 rounded-[2rem] border-orange-500/30 relative group max-w-sm shadow-[0_0_50px_rgba(249,115,22,0.15)]">
-                        <div class="overflow-hidden rounded-[1.5rem] relative">
-                            <img src="https://raw.githubusercontent.com/abzan-cv/image/main/Abzan.jpg" 
-                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80';" 
-                                 alt="Mohammed Abzan" 
-                                 class="w-full h-auto object-cover rounded-[1.5rem] grayscale-[50%] group-hover:grayscale-0 transition-all duration-700 group-hover:scale-110" />
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
-                            <div class="absolute bottom-6 left-6 right-6">
-                                <span class="text-[10px] font-black tracking-[0.2em] text-orange-400 uppercase block mb-1">Entity ID</span>
-                                <div class="text-xl font-bold text-white leading-tight">Mohammed Abzan</div>
-                                <div class="text-sm text-zinc-400 mt-1">dnata · Emirates Group</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <p class="max-w-3xl text-xl text-zinc-300 font-medium leading-relaxed pt-4 border-l-2 border-orange-500 pl-6">
+                    Administration & Customer Service Professional at <strong class="text-white font-bold">dnata — Emirates Group</strong>, turning complex airport logistics into seamless order at Dubai International Airport.
+                </p>
 
+                <div class="flex flex-wrap items-center gap-5 pt-8">
+                    <a href="mailto:mohdabzan2003@gmail.com" class="relative overflow-hidden group bg-orange-600 text-white font-bold px-8 py-4 rounded-full flex items-center gap-3 transition-all duration-300 shadow-[0_0_30px_rgba(249,115,22,0.3)] hover:shadow-[0_0_40px_rgba(249,115,22,0.5)] hover:scale-105">
+                        <span class="absolute inset-0 bg-gradient-to-r from-orange-500 to-orange-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                        <i data-lucide="download" class="w-5 h-5 relative z-10"></i> 
+                        <span class="relative z-10">Download CV</span>
+                    </a>
+                    <a href="#about" class="hd-card text-white font-bold px-8 py-4 rounded-full transition-all duration-300 flex items-center gap-2 group">
+                        Explore Orbit <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-2 transition-transform"></i>
+                    </a>
+                </div>
             </div>
         </section>
 
-        <!-- MOVING CAROUSEL -->
+        <!-- INFINITE MOVING CAROUSEL -->
         <div class="w-full border-y border-white/10 py-6 overflow-hidden bg-black/20 backdrop-blur-md reveal">
             <div class="animate-marquee">
                 <div class="flex items-center gap-16 text-sm font-black tracking-widest uppercase text-zinc-300 whitespace-nowrap pr-16">
-                    <span class="flex items-center gap-3 text-orange-400"><i data-lucide="briefcase" class="w-5 h-5 text-orange-500"></i> ADMINISTRATIVE ASSISTANT (DNATA)[cite: 1]</span>
-                    <span class="flex items-center gap-3 text-zinc-400"><i data-lucide="plane-takeoff" class="w-5 h-5 text-orange-500"></i> CARGO & CUSTOMER SERVICE AGENT[cite: 1]</span>
-                    <span class="flex items-center gap-3 text-orange-400"><i data-lucide="graduation-cap" class="w-5 h-5 text-orange-500"></i> PURSUING MBA IN BUSINESS ANALYTICS[cite: 1]</span>
-                    <span class="flex items-center gap-3 text-zinc-400"><i data-lucide="shield-check" class="w-5 h-5 text-orange-500"></i> SUSTAINABILITY & COMPLIANCE[cite: 1]</span>
+                    <span class="flex items-center gap-3 text-orange-400"><i data-lucide="briefcase" class="w-5 h-5 text-orange-500"></i> ADMINISTRATIVE ASSISTANT (DNATA)</span>
+                    <span class="flex items-center gap-3 text-zinc-400"><i data-lucide="plane-takeoff" class="w-5 h-5 text-orange-500"></i> CARGO & CUSTOMER SERVICE AGENT</span>
+                    <span class="flex items-center gap-3 text-orange-400"><i data-lucide="graduation-cap" class="w-5 h-5 text-orange-500"></i> PURSUING MBA IN BUSINESS ANALYTICS</span>
+                    <span class="flex items-center gap-3 text-zinc-400"><i data-lucide="shield-check" class="w-5 h-5 text-orange-500"></i> SUSTAINABILITY & COMPLIANCE</span>
                 </div>
-                <!-- Duplicate for seamless loop -->
                 <div class="flex items-center gap-16 text-sm font-black tracking-widest uppercase text-zinc-300 whitespace-nowrap pr-16">
-                    <span class="flex items-center gap-3 text-orange-400"><i data-lucide="briefcase" class="w-5 h-5 text-orange-500"></i> ADMINISTRATIVE ASSISTANT (DNATA)[cite: 1]</span>
-                    <span class="flex items-center gap-3 text-zinc-400"><i data-lucide="plane-takeoff" class="w-5 h-5 text-orange-500"></i> CARGO & CUSTOMER SERVICE AGENT[cite: 1]</span>
-                    <span class="flex items-center gap-3 text-orange-400"><i data-lucide="graduation-cap" class="w-5 h-5 text-orange-500"></i> PURSUING MBA IN BUSINESS ANALYTICS[cite: 1]</span>
-                    <span class="flex items-center gap-3 text-zinc-400"><i data-lucide="shield-check" class="w-5 h-5 text-orange-500"></i> SUSTAINABILITY & COMPLIANCE[cite: 1]</span>
+                    <span class="flex items-center gap-3 text-orange-400"><i data-lucide="briefcase" class="w-5 h-5 text-orange-500"></i> ADMINISTRATIVE ASSISTANT (DNATA)</span>
+                    <span class="flex items-center gap-3 text-zinc-400"><i data-lucide="plane-takeoff" class="w-5 h-5 text-orange-500"></i> CARGO & CUSTOMER SERVICE AGENT</span>
+                    <span class="flex items-center gap-3 text-orange-400"><i data-lucide="graduation-cap" class="w-5 h-5 text-orange-500"></i> PURSUING MBA IN BUSINESS ANALYTICS</span>
+                    <span class="flex items-center gap-3 text-zinc-400"><i data-lucide="shield-check" class="w-5 h-5 text-orange-500"></i> SUSTAINABILITY & COMPLIANCE</span>
                 </div>
             </div>
         </div>
@@ -237,7 +241,7 @@
         <section id="about" class="space-y-12 reveal">
             <div class="flex items-center gap-4">
                 <span class="w-12 h-1 bg-orange-500 rounded-full"></span>
-                <div class="text-[11px] font-black tracking-[0.2em] text-orange-500 uppercase">01 / Center of Mass</div>
+                <div class="text-[11px] font-black tracking-[0.2em] text-orange-500 uppercase">01 / Summary</div>
             </div>
             <h2 class="text-4xl sm:text-6xl font-black text-white tracking-tight">
                 Gravity for getting things done.
@@ -246,10 +250,10 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div class="lg:col-span-7 space-y-6 text-lg text-zinc-300 leading-relaxed hd-card p-8 sm:p-10">
                     <p>
-                        Administration and customer service professional with over two years of experience at <strong class="text-white">dnata (Emirates Group), Dubai International Airport</strong>, across cargo operations, document control, sustainability coordination, and customer support[cite: 1].
+                        Administration and customer service professional with over two years of experience at <strong class="text-white">dnata (Emirates Group), Dubai International Airport</strong>, across cargo operations, document control, sustainability coordination, and customer support.
                     </p>
                     <p>
-                        Comfortable maintaining compliance-grade records, resolving enquiries from airlines and freight forwarders, and keeping cross-departmental operations running smoothly in a fast-paced airport environment[cite: 1]. Holds a Bachelor's degree in Business Management and currently <span class="text-orange-400 font-bold bg-orange-500/10 px-2 py-1 rounded">pursuing an MBA in Business Analytics</span>, complemented by hands-on AI prompt engineering skills from the Dubai Future Foundation[cite: 1].
+                        Comfortable maintaining compliance-grade records, resolving enquiries from airlines and freight forwarders, and keeping cross-departmental operations running smoothly in a fast-paced airport environment. Holds a Bachelor's degree in Business Management and currently <span class="text-orange-400 font-bold bg-orange-500/10 px-2 py-1 rounded">pursuing an MBA in Business Analytics</span>, complemented by hands-on AI prompt engineering skills from the Dubai Future Foundation.
                     </p>
                 </div>
 
@@ -257,22 +261,22 @@
                     <a href="mailto:mohdabzan2003@gmail.com" class="hd-card p-6 flex items-center gap-5 group">
                         <div class="p-4 rounded-2xl bg-white/5 text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors"><i data-lucide="mail"></i></div>
                         <div>
-                            <div class="text-[10px] text-zinc-500 font-black tracking-widest uppercase mb-1">Comms Link</div>
-                            <div class="text-sm font-bold text-white group-hover:text-orange-400 transition-colors">mohdabzan2003@gmail.com[cite: 1]</div>
+                            <div class="text-[10px] text-zinc-500 font-black tracking-widest uppercase mb-1">Email Contact</div>
+                            <div class="text-sm font-bold text-white group-hover:text-orange-400 transition-colors">mohdabzan2003@gmail.com</div>
                         </div>
                     </a>
                     <a href="tel:+971565754523" class="hd-card p-6 flex items-center gap-5 group">
                         <div class="p-4 rounded-2xl bg-white/5 text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors"><i data-lucide="phone"></i></div>
                         <div>
-                            <div class="text-[10px] text-zinc-500 font-black tracking-widest uppercase mb-1">Direct Frequency</div>
-                            <div class="text-sm font-bold text-white group-hover:text-orange-400 transition-colors">+971 56 575 4523[cite: 1]</div>
+                            <div class="text-[10px] text-zinc-500 font-black tracking-widest uppercase mb-1">Direct Phone</div>
+                            <div class="text-sm font-bold text-white group-hover:text-orange-400 transition-colors">+971 56 575 4523</div>
                         </div>
                     </a>
                     <a href="https://linkedin.com/in/mohdabzan" target="_blank" class="hd-card p-6 flex items-center gap-5 group">
                         <div class="p-4 rounded-2xl bg-white/5 text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors"><i data-lucide="linkedin"></i></div>
                         <div>
-                            <div class="text-[10px] text-zinc-500 font-black tracking-widest uppercase mb-1">Professional Network</div>
-                            <div class="text-sm font-bold text-white group-hover:text-orange-400 transition-colors">linkedin.com/in/mohdabzan[cite: 1]</div>
+                            <div class="text-[10px] text-zinc-500 font-black tracking-widest uppercase mb-1">LinkedIn Profile</div>
+                            <div class="text-sm font-bold text-white group-hover:text-orange-400 transition-colors">linkedin.com/in/mohdabzan</div>
                         </div>
                     </a>
                 </div>
@@ -283,7 +287,7 @@
         <section id="experience" class="space-y-12 reveal">
             <div class="flex items-center gap-4">
                 <span class="w-12 h-1 bg-orange-500 rounded-full"></span>
-                <div class="text-[11px] font-black tracking-[0.2em] text-orange-500 uppercase">02 / Trajectory Log</div>
+                <div class="text-[11px] font-black tracking-[0.2em] text-orange-500 uppercase">02 / Experience</div>
             </div>
             <h2 class="text-4xl sm:text-6xl font-black text-white tracking-tight">
                 Two years in the busiest orbit on Earth.
@@ -299,19 +303,19 @@
                         <div class="flex flex-wrap justify-between items-start gap-4 mb-8">
                             <div>
                                 <div class="inline-flex items-center gap-2 bg-orange-500/10 text-orange-400 border border-orange-500/30 text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest mb-3">
-                                    <span class="w-1.5 h-1.5 bg-orange-500 rounded-full animate-pulse"></span> 2025 — PRESENT[cite: 1]
+                                    <span class="w-1.5 h-1.5 bg-orange-500 rounded-full animate-pulse"></span> 2025 — PRESENT
                                 </div>
-                                <h3 class="text-3xl font-black text-white">Administrative Assistant[cite: 1]</h3>
-                                <div class="text-sm font-mono-accent text-zinc-400 mt-2">dnata (Emirates Group) · Dubai International Airport[cite: 1]</div>
+                                <h3 class="text-3xl font-black text-white">Administrative Assistant</h3>
+                                <div class="text-sm font-mono-accent text-zinc-400 mt-2">dnata (Emirates Group) · Dubai International Airport</div>
                             </div>
                         </div>
 
                         <ul class="space-y-4 text-zinc-300 text-sm">
-                            <li class="flex items-start gap-4"><i data-lucide="arrow-right-circle" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i> Manage document archiving for cargo and operational records, keeping filing systems organised and audit-ready for management reviews[cite: 1].</li>
-                            <li class="flex items-start gap-4"><i data-lucide="arrow-right-circle" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i> Support environmental and sustainability initiatives within the department, including record-keeping tied to sustainability reporting and compliance requirements[cite: 1].</li>
-                            <li class="flex items-start gap-4"><i data-lucide="arrow-right-circle" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i> Handle customer service enquiries from airlines, freight forwarders and internal teams, resolving cases and routing requests to the right department[cite: 1].</li>
-                            <li class="flex items-start gap-4"><i data-lucide="arrow-right-circle" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i> Provide day-to-day administrative support, including correspondence, scheduling and coordination between operations, warehouse and management teams[cite: 1].</li>
-                            <li class="flex items-start gap-4"><i data-lucide="arrow-right-circle" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i> Maintain accurate data entry across internal systems, supporting reporting needs for supervisors and department heads[cite: 1].</li>
+                            <li class="flex items-start gap-4"><i data-lucide="arrow-right-circle" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i> Manage document archiving for cargo and operational records, keeping filing systems organised and audit-ready for management reviews.</li>
+                            <li class="flex items-start gap-4"><i data-lucide="arrow-right-circle" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i> Support environmental and sustainability initiatives within the department, including record-keeping tied to sustainability reporting and compliance requirements.</li>
+                            <li class="flex items-start gap-4"><i data-lucide="arrow-right-circle" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i> Handle customer service enquiries from airlines, freight forwarders and internal teams, resolving cases and routing requests to the right department.</li>
+                            <li class="flex items-start gap-4"><i data-lucide="arrow-right-circle" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i> Provide day-to-day administrative support, including correspondence, scheduling and coordination between operations, warehouse and management teams.</li>
+                            <li class="flex items-start gap-4"><i data-lucide="arrow-right-circle" class="w-5 h-5 text-orange-500 shrink-0 mt-0.5"></i> Maintain accurate data entry across internal systems, supporting reporting needs for supervisors and department heads.</li>
                         </ul>
                     </div>
                 </div>
@@ -322,17 +326,17 @@
                     
                     <div class="hd-card p-8 sm:p-10">
                         <div class="mb-8">
-                            <div class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-3">2024 — 2025[cite: 1]</div>
-                            <h3 class="text-3xl font-black text-zinc-200 group-hover:text-white transition-colors">Cargo & Customer Service Agent[cite: 1]</h3>
-                            <div class="text-sm font-mono-accent text-zinc-400 mt-2">dnata (Emirates Group) · Dubai International Airport[cite: 1]</div>
+                            <div class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-3">2024 — 2025</div>
+                            <h3 class="text-3xl font-black text-zinc-200 group-hover:text-white transition-colors">Cargo & Customer Service Agent</h3>
+                            <div class="text-sm font-mono-accent text-zinc-400 mt-2">dnata (Emirates Group) · Dubai International Airport</div>
                         </div>
 
                         <ul class="space-y-4 text-zinc-400 text-sm group-hover:text-zinc-300 transition-colors">
-                            <li class="flex items-start gap-4"><i data-lucide="circle-dot" class="w-4 h-4 text-zinc-600 shrink-0 mt-1"></i> Served as the main point of contact for international airlines, freight forwarders and multinational clients, managing import and export cargo enquiries end to end[cite: 1].</li>
-                            <li class="flex items-start gap-4"><i data-lucide="circle-dot" class="w-4 h-4 text-zinc-600 shrink-0 mt-1"></i> Maintained compliance-grade records for AWB, Dangerous Goods, Pharmaceutical and AVI/HUM shipments in line with IATA and GCAA standards[cite: 1].</li>
-                            <li class="flex items-start gap-4"><i data-lucide="circle-dot" class="w-4 h-4 text-zinc-600 shrink-0 mt-1"></i> Prepared billing reports, invoices and inventory trackers for management review[cite: 1].</li>
-                            <li class="flex items-start gap-4"><i data-lucide="circle-dot" class="w-4 h-4 text-zinc-600 shrink-0 mt-1"></i> Guided customers through the Calogi digital platform, reducing repeat queries[cite: 1].</li>
-                            <li class="flex items-start gap-4"><i data-lucide="circle-dot" class="w-4 h-4 text-zinc-600 shrink-0 mt-1"></i> Carried out ULD build-up and breakdown with close attention to load integrity, weight compliance and safety protocols[cite: 1].</li>
+                            <li class="flex items-start gap-4"><i data-lucide="circle-dot" class="w-4 h-4 text-zinc-600 shrink-0 mt-1"></i> Served as the main point of contact for international airlines, freight forwarders and multinational clients, managing import and export cargo enquiries end to end.</li>
+                            <li class="flex items-start gap-4"><i data-lucide="circle-dot" class="w-4 h-4 text-zinc-600 shrink-0 mt-1"></i> Maintained compliance-grade records for AWB, Dangerous Goods, Pharmaceutical and AVI/HUM shipments in line with IATA and GCAA standards.</li>
+                            <li class="flex items-start gap-4"><i data-lucide="circle-dot" class="w-4 h-4 text-zinc-600 shrink-0 mt-1"></i> Prepared billing reports, invoices and inventory trackers for management review.</li>
+                            <li class="flex items-start gap-4"><i data-lucide="circle-dot" class="w-4 h-4 text-zinc-600 shrink-0 mt-1"></i> Guided customers through the Calogi digital platform, reducing repeat queries.</li>
+                            <li class="flex items-start gap-4"><i data-lucide="circle-dot" class="w-4 h-4 text-zinc-600 shrink-0 mt-1"></i> Carried out ULD build-up and breakdown with close attention to load integrity, weight compliance and safety protocols.</li>
                         </ul>
                     </div>
                 </div>
@@ -343,19 +347,16 @@
         <section id="education" class="space-y-12 reveal">
             <div class="flex items-center gap-4">
                 <span class="w-12 h-1 bg-orange-500 rounded-full"></span>
-                <div class="text-[11px] font-black tracking-[0.2em] text-orange-500 uppercase">03 / Knowledge Base</div>
+                <div class="text-[11px] font-black tracking-[0.2em] text-orange-500 uppercase">03 / Education</div>
             </div>
             <h2 class="text-4xl sm:text-6xl font-black text-white tracking-tight">Academic Ascent.</h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- MBA Degree -->
                 <div class="hd-card p-10 border-t-4 border-t-orange-500 relative overflow-hidden group">
-                    <div class="absolute -right-10 -top-10 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl group-hover:bg-orange-500/20 transition-colors"></div>
-                    
-                    <div class="text-[10px] font-black text-orange-500 bg-orange-500/10 px-3 py-1 rounded inline-block uppercase tracking-widest mb-6">IN PROGRESS[cite: 1]</div>
-                    
-                    <h3 class="text-3xl font-black text-white mb-2">Master of Business Administration (MBA)[cite: 1]</h3>
-                    <div class="text-orange-400 font-mono-accent font-bold mb-6">Business Analytics[cite: 1]</div>
+                    <div class="text-[10px] font-black text-orange-500 bg-orange-500/10 px-3 py-1 rounded inline-block uppercase tracking-widest mb-6">IN PROGRESS</div>
+                    <h3 class="text-3xl font-black text-white mb-2">Master of Business Administration (MBA)</h3>
+                    <div class="text-orange-400 font-mono-accent font-bold mb-6">Business Analytics</div>
                     <p class="text-zinc-400 text-sm leading-relaxed">
                         Deepening expertise in data analytics, operational intelligence, business strategy, and data-driven decision-making.
                     </p>
@@ -363,10 +364,10 @@
 
                 <!-- Bachelor Degree -->
                 <div class="hd-card p-10">
-                    <div class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-6">2021 — 2024[cite: 1]</div>
-                    <h3 class="text-3xl font-black text-zinc-200 mb-2">Bachelor of Commerce (B.Com)[cite: 1]</h3>
-                    <div class="text-zinc-400 font-mono-accent font-bold mb-1">Business Management[cite: 1]</div>
-                    <div class="text-xs text-zinc-500 font-bold uppercase mb-6">Mangalore University, India[cite: 1]</div>
+                    <div class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-6">2021 — 2024</div>
+                    <h3 class="text-3xl font-black text-zinc-200 mb-2">Bachelor of Commerce (B.Com)</h3>
+                    <div class="text-zinc-400 font-mono-accent font-bold mb-1">Business Management</div>
+                    <div class="text-xs text-zinc-500 font-bold uppercase mb-6">Mangalore University, India</div>
                     <p class="text-zinc-500 text-sm leading-relaxed">
                         Solid foundation in organizational operations, business administration, commerce, and operational leadership.
                     </p>
@@ -375,22 +376,22 @@
 
             <!-- Certifications -->
             <div class="pt-8 hd-card p-10 mt-6">
-                <h3 class="text-xs font-black tracking-widest text-zinc-500 uppercase mb-8 flex items-center gap-3"><i data-lucide="award" class="text-orange-500"></i> Certifications & Credentials</h3>
+                <h3 class="text-xs font-black tracking-widest text-zinc-500 uppercase mb-8 flex items-center gap-3"><i data-lucide="award" class="text-orange-500"></i> Certifications</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-4 hover:border-orange-500/50 transition-colors"><i data-lucide="check" class="text-orange-500"></i><span class="text-sm font-bold text-zinc-200">One Million Prompters AI Prompt Engineering — Dubai Future Foundation[cite: 1]</span></div>
-                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-4 hover:border-orange-500/50 transition-colors"><i data-lucide="check" class="text-orange-500"></i><span class="text-sm font-bold text-zinc-200">Emirates Aviation Dangerous Goods Handling — dnata[cite: 1]</span></div>
-                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-4 hover:border-orange-500/50 transition-colors"><i data-lucide="check" class="text-orange-500"></i><span class="text-sm font-bold text-zinc-200">Cargo Product Knowledge & Documentation — dnata[cite: 1]</span></div>
-                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-4 hover:border-orange-500/50 transition-colors"><i data-lucide="check" class="text-orange-500"></i><span class="text-sm font-bold text-zinc-200">Fundamentals of Cargo Operations (Export) — dnata[cite: 1]</span></div>
-                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-4 md:col-span-2 hover:border-orange-500/50 transition-colors"><i data-lucide="check" class="text-orange-500"></i><span class="text-sm font-bold text-zinc-200">dnata Customer Service — dnata[cite: 1]</span></div>
+                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-4 hover:border-orange-500/50 transition-colors"><i data-lucide="check" class="text-orange-500"></i><span class="text-sm font-bold text-zinc-200">One Million Prompters AI Prompt Engineering — Dubai Future Foundation</span></div>
+                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-4 hover:border-orange-500/50 transition-colors"><i data-lucide="check" class="text-orange-500"></i><span class="text-sm font-bold text-zinc-200">Emirates Aviation Dangerous Goods Handling — dnata</span></div>
+                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-4 hover:border-orange-500/50 transition-colors"><i data-lucide="check" class="text-orange-500"></i><span class="text-sm font-bold text-zinc-200">Cargo Product Knowledge & Documentation — dnata</span></div>
+                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-4 hover:border-orange-500/50 transition-colors"><i data-lucide="check" class="text-orange-500"></i><span class="text-sm font-bold text-zinc-200">Fundamentals of Cargo Operations (Export) — dnata</span></div>
+                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 flex items-center gap-4 md:col-span-2 hover:border-orange-500/50 transition-colors"><i data-lucide="check" class="text-orange-500"></i><span class="text-sm font-bold text-zinc-200">dnata Customer Service — dnata</span></div>
                 </div>
             </div>
         </section>
 
-        <!-- SKILLS SECTION (Floating Anti-Gravity Tags) -->
+        <!-- SKILLS SECTION -->
         <section id="skills" class="space-y-12 reveal">
             <div class="flex items-center gap-4">
                 <span class="w-12 h-1 bg-orange-500 rounded-full"></span>
-                <div class="text-[11px] font-black tracking-[0.2em] text-orange-500 uppercase">04 / Operational Systems</div>
+                <div class="text-[11px] font-black tracking-[0.2em] text-orange-500 uppercase">04 / Capabilities</div>
             </div>
             <h2 class="text-4xl sm:text-6xl font-black text-white tracking-tight">Core Competencies.</h2>
 
@@ -399,12 +400,12 @@
                 <div class="hd-card p-10">
                     <h3 class="text-2xl font-black text-white mb-8 flex items-center gap-3"><i data-lucide="crosshair" class="text-orange-500"></i> Field Skills</h3>
                     <div class="flex flex-wrap gap-3">
-                        <span class="anti-gravity bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Customer Service[cite: 1]</span>
-                        <span class="anti-gravity-delayed bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Document Archiving[cite: 1]</span>
-                        <span class="anti-gravity bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Administrative Support[cite: 1]</span>
-                        <span class="anti-gravity-delayed bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Sustainability Coordination[cite: 1]</span>
-                        <span class="anti-gravity bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Cargo Operations[cite: 1]</span>
-                        <span class="anti-gravity-delayed bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Data Entry & Reporting[cite: 1]</span>
+                        <span class="anti-gravity bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Customer Service</span>
+                        <span class="anti-gravity-delayed bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Document Archiving</span>
+                        <span class="anti-gravity bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Administrative Support</span>
+                        <span class="anti-gravity-delayed bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Sustainability Coordination</span>
+                        <span class="anti-gravity bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Cargo Operations</span>
+                        <span class="anti-gravity-delayed bg-white/10 border border-white/10 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-lg">Data Entry & Reporting</span>
                     </div>
                 </div>
 
@@ -412,11 +413,11 @@
                 <div class="hd-card p-10">
                     <h3 class="text-2xl font-black text-white mb-8 flex items-center gap-3"><i data-lucide="cpu" class="text-orange-500"></i> Software Stack</h3>
                     <div class="flex flex-wrap gap-3">
-                        <span class="anti-gravity-delayed bg-orange-500/10 border border-orange-500/30 px-5 py-2.5 rounded-full text-xs font-bold text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.2)]">Microsoft 365 (Word, Excel)[cite: 1]</span>
-                        <span class="anti-gravity bg-orange-500/10 border border-orange-500/30 px-5 py-2.5 rounded-full text-xs font-bold text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.2)]">Power BI[cite: 1]</span>
-                        <span class="anti-gravity-delayed bg-orange-500/10 border border-orange-500/30 px-5 py-2.5 rounded-full text-xs font-bold text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.2)]">AI Prompt Engineering[cite: 1]</span>
-                        <span class="anti-gravity bg-orange-500/10 border border-orange-500/30 px-5 py-2.5 rounded-full text-xs font-bold text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.2)]">One Cargo[cite: 1]</span>
-                        <span class="anti-gravity-delayed bg-orange-500/10 border border-orange-500/30 px-5 py-2.5 rounded-full text-xs font-bold text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.2)]">Calogi[cite: 1]</span>
+                        <span class="anti-gravity-delayed bg-orange-500/10 border border-orange-500/30 px-5 py-2.5 rounded-full text-xs font-bold text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.2)]">Microsoft 365 (Word, Excel)</span>
+                        <span class="anti-gravity bg-orange-500/10 border border-orange-500/30 px-5 py-2.5 rounded-full text-xs font-bold text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.2)]">Power BI</span>
+                        <span class="anti-gravity-delayed bg-orange-500/10 border border-orange-500/30 px-5 py-2.5 rounded-full text-xs font-bold text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.2)]">AI Prompt Engineering</span>
+                        <span class="anti-gravity bg-orange-500/10 border border-orange-500/30 px-5 py-2.5 rounded-full text-xs font-bold text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.2)]">One Cargo</span>
+                        <span class="anti-gravity-delayed bg-orange-500/10 border border-orange-500/30 px-5 py-2.5 rounded-full text-xs font-bold text-orange-400 shadow-[0_0_15px_rgba(249,115,22,0.2)]">Calogi</span>
                     </div>
                 </div>
             </div>
@@ -427,65 +428,54 @@
     <!-- FOOTER -->
     <footer class="border-t border-white/10 py-12 relative z-10 text-center text-[10px] font-black tracking-widest text-zinc-600 bg-black/50 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div>&copy; 2026 MOHAMMED ABZAN. ALL SYSTEMS ONLINE.</div>
+            <div>&copy; 2026 MOHAMMED ABZAN. ALL RIGHTS RESERVED.</div>
             <div class="flex gap-4 text-zinc-500">
-                <span>ENGLISH</span> • <span>HINDI</span> • <span>URDU</span> • <span>KANNADA</span> • <span>TULU</span>[cite: 1]
+                <span>ENGLISH</span> • <span>HINDI</span> • <span>URDU</span> • <span>KANNADA</span> • <span>TULU</span>
             </div>
         </div>
     </footer>
 
-    <!-- INTERACTIVE PHYSICS & UI LOGIC -->
+    <!-- SHARP 3D ROTATING BLACK HOLE SHADER SCRIPT -->
     <script>
         lucide.createIcons();
 
-        // 1. Custom Magnetic Cursor Logic
+        // 1. Cursor Follower
         const dot = document.getElementById('cursor-dot');
         const ring = document.getElementById('cursor-ring');
-        let mouseX = window.innerWidth / 2;
-        let mouseY = window.innerHeight / 2;
-        let ringX = mouseX;
-        let ringY = mouseY;
+        let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+        let ringX = mouseX, ringY = mouseY;
 
         window.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            dot.style.left = `${mouseX}px`;
-            dot.style.top = `${mouseY}px`;
+            mouseX = e.clientX; mouseY = e.clientY;
+            dot.style.left = `${mouseX}px`; dot.style.top = `${mouseY}px`;
         });
 
-        // Smooth follow for the ring
         function animateCursor() {
             ringX += (mouseX - ringX) * 0.15;
             ringY += (mouseY - ringY) * 0.15;
-            ring.style.left = `${ringX}px`;
-            ring.style.top = `${ringY}px`;
+            ring.style.left = `${ringX}px`; ring.style.top = `${ringY}px`;
             requestAnimationFrame(animateCursor);
         }
         animateCursor();
 
-        // 2. HD Card Dynamic Spotlight Effect
+        // 2. Card Spotlight
         document.querySelectorAll('.hd-card').forEach(card => {
             card.addEventListener('mousemove', e => {
                 const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                card.style.setProperty('--mouse-x', `${x}px`);
-                card.style.setProperty('--mouse-y', `${y}px`);
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
             });
         });
 
-        // 3. Scroll Reveal (Intersection Observer)
-        const reveals = document.querySelectorAll('.reveal');
+        // 3. Scroll Reveal Observer
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                }
+                if (entry.isIntersecting) entry.target.classList.add('active');
             });
         }, { threshold: 0.1 });
-        reveals.forEach(reveal => observer.observe(reveal));
+        document.querySelectorAll('.reveal').forEach(r => observer.observe(r));
 
-        // 4. WebGL Black Hole Shader (Parallax & Distortion)
+        // 4. Clean 3D Turning Black Hole WebGL Shader
         const canvas = document.getElementById('vortex-canvas');
         const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
 
@@ -497,48 +487,44 @@
             uniform float u_scroll;
             uniform vec2 u_mouse;
 
-            float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-            float noise(vec2 p) {
-                vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-                return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-            }
-
             void main() {
-                // Parallax screen coords
                 vec2 st = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.x, u_resolution.y);
+
+                // Mouse influence offset
+                vec2 m = (u_mouse - 0.5) * 0.3;
+                st -= m;
+
+                // 3D Tilt Transformation matrix driven by Scroll Position
+                float tiltAngle = 0.85 + (u_scroll * 1.5); // Turns in 3D as you scroll
+                float cosT = cos(tiltAngle);
+                float sinT = sin(tiltAngle);
                 
-                // 3D Perspective Tilt based on mouse
-                vec2 mouseOffset = (u_mouse - 0.5) * 2.0;
-                st.x -= mouseOffset.x * 0.05;
-                st.y += mouseOffset.y * 0.05 + (u_scroll * 0.15);
+                // Tilt screen coordinates along Y axis to simulate 3D disk projection
+                vec2 pos = vec2(st.x, st.y * cosT - sinT * 0.3);
 
-                float r = length(st);
-                float angle = atan(st.y, st.x);
+                float r = length(pos);
+                float angle = atan(pos.y, pos.x);
 
-                // Warped Space Time
-                float spiral = angle * 4.0 + u_time * 0.5 - r * 15.0;
-                float n = noise(vec2(spiral, r * 20.0 - u_time * 1.2));
+                // Spin accretion disk ring
+                float ringSpin = angle * 3.0 + u_time * 0.8 + (u_scroll * 4.0);
+                float waves = sin(ringSpin * 4.0 - r * 20.0) * 0.5 + 0.5;
 
-                // Interstellar Colors
-                vec3 spaceColor = mix(vec3(0.01, 0.01, 0.02), vec3(0.04, 0.01, 0.01), r);
-                vec3 accretionOrange = vec3(1.0, 0.35, 0.05);
-                vec3 photonWhite = vec3(1.0, 0.85, 0.6);
+                // Clean Colors
+                vec3 spaceColor = vec3(0.01, 0.01, 0.02);
+                vec3 glowOrange = vec3(0.98, 0.38, 0.08);
+                vec3 coreWhite = vec3(1.0, 0.85, 0.5);
 
-                // True Black Hole Math Approximation
-                float eventHorizon = 0.18;
-                float horizonMask = smoothstep(eventHorizon - 0.01, eventHorizon + 0.03, r);
+                // Sharp Event Horizon Cutout & Crisp Ring Lighting
+                float eventHorizon = 0.22;
+                float horizon = smoothstep(eventHorizon - 0.005, eventHorizon + 0.015, r);
                 
-                float photonRing = exp(-pow(r - 0.21, 2.0) * 400.0) * 2.5;
-                float disk = exp(-pow(r - 0.35, 2.0) * 25.0) * (n * 1.2 + 0.2);
-                
-                // Parallax Stars
-                float starLayer1 = pow(hash(gl_FragCoord.xy * 0.005 + vec2(u_time * 0.001 - mouseOffset.x * 0.5)), 40.0);
-                float starLayer2 = pow(hash(gl_FragCoord.xy * 0.01 - vec2(u_time * 0.002 + mouseOffset.y * 0.5)), 30.0) * 0.5;
+                float photonRing = exp(-pow(r - 0.24, 2.0) * 450.0) * 2.5;
+                float accretionDisk = exp(-pow(r - 0.38, 2.0) * 20.0) * (waves * 0.6 + 0.5);
 
-                vec3 finalColor = spaceColor + vec3(starLayer1 + starLayer2);
-                finalColor += accretionOrange * disk;
-                finalColor += photonWhite * photonRing;
-                finalColor *= horizonMask; // Pure void in center
+                vec3 finalColor = spaceColor;
+                finalColor += glowOrange * accretionDisk;
+                finalColor += coreWhite * photonRing;
+                finalColor *= horizon; // Core void cutout
 
                 gl_FragColor = vec4(finalColor, 1.0);
             }
